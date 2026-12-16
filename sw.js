@@ -1,4 +1,4 @@
-const CACHE_NAME = 'controle-treino-v1';
+const CACHE_NAME = 'controle-treino-v1.1';
 const ASSETS_TO_CACHE = [
   './',
   './manifest.json',
