@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>IronTrack — Controle de Treino</title>
+    
+    <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="./icon-192.png">
+
+    <!-- Fonte Inter do Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200 min-h-screen pb-16">
+
+    <!-- Cabeçalho Fixo -->
+    <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                    <!-- Ícone Haltere SVG -->
+                    <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5h-2a1 1 0 00-1 1v9a1 1 0 001 1h2m0-11v11m0-11h1.5a1 1 0 011 1v9a1 1 0 01-1 1H6.5m11-11h2a1 1 0 011 1v9a1 1 0 01-1 1h-2m0-11v11m0-11H16a1 1 0 00-1 1v9a1 1 0 001 1h1.5M9 12h6"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-extrabold tracking-tight text-white leading-none">2N2S</h1></h1>
+                    <p class="text-[11px] font-medium text-emerald-400 tracking-wide uppercase mt-0.5">Controle de Musculação</p>
+                </div>
+            </div>
+            
+            <button id="btnOpenConfig" class="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 text-xs font-semibold border border-slate-700 transition-all">
+                <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                <span>Sequência</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="max-w-4xl mx-auto px-4 pt-5 space-y-6">
+
+        <!-- 1. CARD DE DESTAQUE: SEQUÊNCIA DE TREINO -->
+        <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-800 via-slate-800 to-slate-850 border border-slate-700/80 shadow-xl p-5">
+            <!-- Brilho decorativo de fundo -->
+            <div class="pointer-events-none absolute -top-16 -right-16 w-48 h-48 rounded-full bg-emerald-500/10 blur-3xl"></div>
+            
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-1">
+                    <!-- Último Treino -->
+                    <div class="bg-slate-900/60 rounded-2xl p-3.5 border border-slate-700/50">
+                        <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
+                            <svg class="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span>Último Treino</span>
+                        </div>
+                        <div id="lastWorkoutInfo" class="text-sm font-bold text-white">Nenhum registro</div>
+                        <div id="lastWorkoutDate" class="text-xs text-slate-400 mt-0.5">Comece registrando hoje!</div>
+                    </div>
+
+                    <!-- Próximo Treino Sugerido -->
+                    <div class="bg-emerald-500/10 rounded-2xl p-3.5 border border-emerald-500/30">
+                        <div class="flex items-center gap-1.5 text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-1.5">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                            </svg>
+                            <span>Próximo Sugerido</span>
+                        </div>
+                        <div id="nextWorkoutTitle" class="text-base font-extrabold text-white leading-tight">--</div>
+                        <div id="nextWorkoutMuscles" class="flex flex-wrap gap-1 mt-1.5"></div>
+                    </div>
+                </div>
+
+                <!-- Botão Ação Rápida -->
+                <div class="flex flex-col justify-center shrink-0">
+                    <button id="btnQuickRegister" class="w-full md:w-auto px-5 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        <span id="btnQuickRegisterText">Registrar Próximo Hoje</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. GRADE SEMANAL -->
+        <section class="bg-slate-800 rounded-2xl border border-slate-700/80 shadow-lg p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div>
+                    <h2 class="text-base font-bold text-white flex items-center gap-2">
+                        <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                        Semana de Treino
+                    </h2>
+                    <p id="weekRangeLabel" class="text-xs text-slate-400 mt-0.5">--</p>
+                </div>
+
+                <!-- Controles de Navegação da Semana -->
+                <div class="flex items-center gap-1.5">
+                    <button id="btnPrevWeek" aria-label="Semana anterior" class="p-2 rounded-2xl bg-slate-900 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                    </button>
+                    <button id="btnCurrentWeek" class="px-3 py-2 rounded-2xl bg-slate-900 hover:bg-slate-700 text-xs font-semibold text-emerald-400 border border-slate-700 transition-colors">
+                        Semana Atual
+                    </button>
+                    <button id="btnNextWeek" aria-label="Próxima semana" class="p-2 rounded-2xl bg-slate-900 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid dos 7 Dias -->
+            <div id="weekGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-7 gap-2.5">
+                <!-- Preenchido via JS -->
+            </div>
+        </section>
+
+        <!-- 3. RESUMO: META SEMANAL + GRUPOS MUSCULARES -->
+        <section class="grid grid-cols-1 md:grid-cols-12 gap-5">
+            <!-- Progresso da Meta -->
+            <div class="md:col-span-5 bg-slate-800 rounded-2xl border border-slate-700/80 p-5 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-sm font-bold text-white uppercase tracking-wider">Meta Semanal</h3>
+                        <span id="weeklyGoalBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">0 / 4</span>
+                    </div>
+                    <p id="weeklyGoalText" class="text-xs text-slate-400 mb-3">0 de 4 treinos concluídos nesta semana</p>
+                    
+                    <!-- Barra de Progresso -->
+                    <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden border border-slate-700/60">
+                        <div id="weeklyGoalBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Estatísticas do Mês -->
+                <div class="grid grid-cols-2 gap-3 mt-5 pt-4 border-t border-slate-700/60">
+                    <div class="bg-slate-900/60 rounded-2xl p-3 border border-slate-700/40">
+                        <span class="text-[11px] font-medium text-slate-400 uppercase">Neste Mês</span>
+                        <div class="flex items-baseline gap-1 mt-0.5">
+                            <span id="monthlyCount" class="text-2xl font-extrabold text-white">0</span>
+                            <span class="text-xs text-slate-400">treinos</span>
+                        </div>
+                    </div>
+                    <div class="bg-slate-900/60 rounded-2xl p-3 border border-slate-700/40">
+                        <span class="text-[11px] font-medium text-slate-400 uppercase">Total Geral</span>
+                        <div class="flex items-baseline gap-1 mt-0.5">
+                            <span id="totalCount" class="text-2xl font-extrabold text-blue-400">0</span>
+                            <span class="text-xs text-slate-400">treinos</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Frequência por Grupo Muscular -->
+            <div class="md:col-span-7 bg-slate-800 rounded-2xl border border-slate-700/80 p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-bold text-white uppercase tracking-wider">Status dos Músculos</h3>
+                    <span class="text-[11px] text-slate-400">Última vez treinado</span>
+                </div>
+                <div id="muscleStatusGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    <!-- Preenchido via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. HISTÓRICO RECENTE -->
+        <section class="bg-slate-800 rounded-2xl border border-slate-700/80 p-5">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                    </svg>
+                    Histórico Recente
+                </h3>
+                <span id="historyCountLabel" class="text-xs text-slate-400">0 registros</span>
+            </div>
+
+            <div id="historyList" class="space-y-2.5 max-h-96 overflow-y-auto pr-1">
+                <!-- Preenchido via JS -->
+            </div>
+        </section>
+
+        <!-- 5. RODAPÉ: BACKUP E DADOS -->
+        <footer class="pt-2 pb-6 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400 border-t border-slate-800">
+            <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span>Salvo automaticamente neste dispositivo</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="btnExportData" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors">
+                    Exportar JSON
+                </button>
+                <label class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors cursor-pointer">
+                    Importar JSON
+                    <input type="file" id="inputImportData" accept=".json" class="hidden">
+                </label>
+                <button id="btnClearData" class="px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 transition-colors">
+                    Limpar Dados
+                </button>
+            </div>
+        </footer>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: REGISTRAR / EDITAR TREINO DO DIA                             -->
+    <!-- ===================================================================== -->
+    <div id="dayModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/80 backdrop-blur-sm p-0 sm:p-4">
+        <div class="w-full max-w-lg bg-slate-800 border border-slate-700 rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <!-- Cabeçalho Modal -->
+            <div class="px-5 py-4 border-b border-slate-700 flex items-center justify-between bg-slate-850">
+                <div>
+                    <h3 id="dayModalTitle" class="text-base font-bold text-white">Registrar Treino</h3>
+                    <p id="dayModalSubtitle" class="text-xs text-emerald-400 font-medium capitalize">--</p>
+                </div>
+                <button id="btnCloseDayModal" class="p-2 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Corpo Modal -->
+            <div class="p-5 overflow-y-auto space-y-5">
+                <!-- Escolha rápida da sequência -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+                        1. Escolher da sua Sequência (Opcional)
+                    </label>
+                    <div id="modalSequenceOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <!-- Preenchido via JS -->
+                    </div>
+                </div>
+
+                <!-- Seleção livre de grupos musculares -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider">
+                            2. Grupos Musculares Treinados
+                        </label>
+                        <button type="button" id="btnClearMuscles" class="text-[11px] text-slate-400 hover:text-emerald-400 underline">Limpar seleção</button>
+                    </div>
+                    <div id="modalMuscleChips" class="flex flex-wrap gap-2">
+                        <!-- Preenchido via JS -->
+                    </div>
+                </div>
+
+                <!-- Observação -->
+                <div>
+                    <label for="dayModalNotes" class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+                        3. Observação (Opcional)
+                    </label>
+                    <input type="text" id="dayModalNotes" maxlength="120" placeholder="Ex: Aumentei carga no supino, treino intenso..."
+                        class="w-full px-3.5 py-2.5 rounded-2xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500">
+                </div>
+            </div>
+
+            <!-- Rodapé Modal -->
+            <div class="px-5 py-4 border-t border-slate-700 bg-slate-850 flex items-center justify-between gap-3">
+                <button id="btnDeleteDayLog" class="hidden px-4 py-2.5 rounded-2xl bg-red-500/10 hover:bg-red-500/20 text-red-400 text-sm font-semibold border border-red-500/20 transition-colors">
+                    Remover
+                </button>
+                <div class="flex items-center gap-2 ml-auto">
+                    <button id="btnCancelDayModal" class="px-4 py-2.5 rounded-2xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm font-semibold transition-colors">
+                        Cancelar
+                    </button>
+                    <button id="btnSaveDayLog" class="px-5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold shadow-lg shadow-emerald-500/20 transition-all">
+                        Salvar Treino
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: CONFIGURAR SEQUÊNCIA E META                                  -->
+    <!-- ===================================================================== -->
+    <div id="configModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/80 backdrop-blur-sm p-0 sm:p-4">
+        <div class="w-full max-w-xl bg-slate-800 border border-slate-700 rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <!-- Cabeçalho -->
+            <div class="px-5 py-4 border-b border-slate-700 flex items-center justify-between bg-slate-850">
+                <div>
+                    <h3 class="text-base font-bold text-white">Configurar Sequência e Meta</h3>
+                    <p class="text-xs text-slate-400">Defina a ordem dos seus treinos (ex: A, B, C, D)</p>
+                </div>
+                <button id="btnCloseConfigModal" class="p-2 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Corpo -->
+            <div class="p-5 overflow-y-auto space-y-6">
+                <!-- Meta Semanal -->
+                <div class="bg-slate-900/60 rounded-2xl p-4 border border-slate-700/60 flex items-center justify-between gap-4">
+                    <div>
+                        <label for="inputWeeklyGoal" class="block text-sm font-bold text-white">Meta de Treinos por Semana</label>
+                        <p class="text-xs text-slate-400">Quantos dias você pretende treinar na semana?</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="btnGoalMinus" class="w-9 h-9 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold border border-slate-700">-</button>
+                        <span id="configGoalDisplay" class="w-8 text-center text-lg font-extrabold text-emerald-400">4</span>
+                        <button type="button" id="btnGoalPlus" class="w-9 h-9 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold border border-slate-700">+</button>
+                    </div>
+                </div>
+
+                <!-- Lista da Sequência Atual -->
+                <div>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Ordem da Sequência</h4>
+                        <button type="button" id="btnNewSeqItem" class="text-xs font-bold text-emerald-400 hover:text-emerald-300 flex items-center gap-1">
+                            <span>+ Adicionar Etapa</span>
+                        </button>
+                    </div>
+                    <div id="configSequenceList" class="space-y-2">
+                        <!-- Preenchido via JS -->
+                    </div>
+                </div>
+
+                <!-- Formulário de Adicionar/Editar Etapa -->
+                <div id="seqFormContainer" class="hidden bg-slate-900 rounded-2xl p-4 border border-emerald-500/40 space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <h5 id="seqFormTitle" class="text-sm font-bold text-emerald-400">Nova Etapa da Sequência</h5>
+                        <button type="button" id="btnCancelSeqForm" class="text-xs text-slate-400 hover:text-white">Fechar</button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Rótulo</label>
+                            <input type="text" id="seqInputLabel" placeholder="Ex: Treino A" maxlength="15"
+                                class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">Nome / Descrição</label>
+                            <input type="text" id="seqInputName" placeholder="Ex: Peito e Tríceps" maxlength="40"
+                                class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1.5">Grupos Musculares desta Etapa</label>
+                        <div id="seqFormMuscles" class="flex flex-wrap gap-1.5">
+                            <!-- Preenchido via JS -->
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-1">
+                        <button type="button" id="btnSaveSeqItem" class="px-4 py-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold">
+                            Salvar Etapa
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rodapé -->
+            <div class="px-5 py-3.5 border-t border-slate-700 bg-slate-850 flex justify-end">
+                <button id="btnDoneConfig" class="px-5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold">
+                    Concluir
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: CONFIRMAÇÃO CUSTOMIZADA (Substitui confirm())                -->
+    <!-- ===================================================================== -->
+    <div id="confirmModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+        <div class="w-full max-w-sm bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl p-5 space-y-4">
+            <h3 id="confirmTitle" class="text-base font-bold text-white">Confirmar ação</h3>
+            <p id="confirmMessage" class="text-sm text-slate-300">Tem certeza que deseja continuar?</p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button id="btnConfirmCancel" class="px-4 py-2 rounded-2xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm font-semibold">Cancelar</button>
+                <button id="btnConfirmOk" class="px-4 py-2 rounded-2xl bg-red-500 hover:bg-red-400 text-white text-sm font-bold">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TOAST DE NOTIFICAÇÃO                                                  -->
+    <!-- ===================================================================== -->
+    <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] pointer-events-none transition-all duration-300 opacity-0 translate-y-4">
+        <div id="toastBox" class="px-4 py-2.5 rounded-2xl bg-slate-800 border border-emerald-500/50 text-white text-sm font-semibold shadow-2xl flex items-center gap-2 whitespace-nowrap">
+            <span id="toastIcon" class="text-emerald-400">✓</span>
+            <span id="toastText">Salvo com sucesso!</span>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- LÓGICA JAVASCRIPT                                                     -->
+    <!-- ===================================================================== -->
+    <script>
+        (function() {
+            'use strict';
+
+            // =================================================================
+            // 1. CONSTANTES E CONFIGURAÇÕES INICIAIS
+            // =================================================================
+            const STORAGE_KEY = 'irontrack_workout_data_v1';
+
+            const MUSCLE_GROUPS = [
+                { id: 'Peito',       color: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' },
+                { id: 'Costas',      color: 'bg-blue-500/20 text-blue-300 border-blue-500/40' },
+                { id: 'Lombar',      color: 'bg-blue-500/20 text-blue-300 border-blue-500/40' },
+                { id: 'Pernas',      color: 'bg-amber-500/20 text-amber-300 border-amber-500/40' },
+                { id: 'Ombros',      color: 'bg-purple-500/20 text-purple-300 border-purple-500/40' },
+                { id: 'Bíceps',      color: 'bg-cyan-500/20 text-blue-400 border-cyan-500/40' },
+                { id: 'Tríceps',     color: 'bg-teal-500/20 text-teal-300 border-teal-500/40' },
+                { id: 'Abdômen',     color: 'bg-rose-500/20 text-rose-300 border-rose-500/40' },
+                { id: 'Panturrilha', color: 'bg-orange-500/20 text-orange-300 border-orange-500/40' },
+                { id: 'Glúteos',     color: 'bg-pink-500/20 text-pink-300 border-pink-500/40' },
+                { id: 'Antebraço',   color: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40' },
+                { id: 'Cardio',      color: 'bg-lime-500/20 text-lime-300 border-lime-500/40' }
+            ];
+
+            const DEFAULT_SEQUENCE = [
+                { id: 'seq_a', label: 'Treino A', name: 'Peito e Tríceps', muscles: ['Peito', 'Tríceps'] },
+                { id: 'seq_b', label: 'Treino B', name: 'Costas e Bíceps', muscles: ['Costas', 'Bíceps'] },
+                { id: 'seq_c', label: 'Treino C', name: 'Pernas e Panturrilha', muscles: ['Pernas', 'Panturrilha'] },
+                { id: 'seq_d', label: 'Treino D', name: 'Ombros e Abdômen', muscles: ['Ombros', 'Abdômen'] }
+            ];
+
+            const DAY_NAMES_SHORT = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+
+            // Estado Global da Aplicação
+            let state = {
+                weeklyGoal: 4,
+                sequence: JSON.parse(JSON.stringify(DEFAULT_SEQUENCE)),
+                logs: {} // Formato: { 'YYYY-MM-DD': { date, sequenceId, sequenceLabel, sequenceName, muscles: [], notes, updatedAt } }
+            };
+
+            // Estado de Navegação e Modais
+            let currentWeekOffset = 0; // 0 = semana atual, -1 = passada, +1 = próxima
+            let editingDateKey = null;
+            let modalSelectedSeqId = null;
+            let modalSelectedMuscles = [];
+            let editingSeqIndex = null; // null = criando nova etapa
+            let seqFormSelectedMuscles = [];
+            let confirmCallback = null;
+            let toastTimer = null;
+
+            // =================================================================
+            // 2. UTILITÁRIOS DE DATA E PERSISTÊNCIA
+            // =================================================================
+            function formatDateKey(date) {
+                const y = date.getFullYear();
+                const m = String(date.getMonth() + 1).padStart(2, '0');
+                const d = String(date.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+
+            function parseDateKey(key) {
+                const [y, m, d] = key.split('-').map(Number);
+                return new Date(y, m - 1, d);
+            }
+
+            function getTodayKey() {
+                return formatDateKey(new Date());
+            }
+
+            function getMondayOfWeek(offsetWeeks = 0) {
+                const now = new Date();
+                const day = now.getDay(); // 0 (Dom) a 6 (Sáb)
+                const diffToMonday = day === 0 ? -6 : 1 - day;
+                const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday + (offsetWeeks * 7));
+                return monday;
+            }
+
+            function formatReadableDate(dateKey) {
+                const d = parseDateKey(dateKey);
+                return d.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' });
+            }
+
+            function daysBetween(dateKeyA, dateKeyB) {
+                const a = parseDateKey(dateKeyA);
+                const b = parseDateKey(dateKeyB);
+                const diffTime = b.getTime() - a.getTime();
+                return Math.round(diffTime / (1000 * 60 * 60 * 24));
+            }
+
+            function getMuscleBadgeClass(muscleId) {
+                const found = MUSCLE_GROUPS.find(m => m.id === muscleId);
+                return found ? found.color : 'bg-slate-700 text-slate-200 border-slate-600';
+            }
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && typeof parsed === 'object') {
+                            state.weeklyGoal = Number(parsed.weeklyGoal) || 4;
+                            state.sequence = Array.isArray(parsed.sequence) && parsed.sequence.length > 0
+                                ? parsed.sequence
+                                : JSON.parse(JSON.stringify(DEFAULT_SEQUENCE));
+                            state.logs = parsed.logs && typeof parsed.logs === 'object' ? parsed.logs : {};
+                        }
+                    }
+                } catch (err) {
+                    console.error('Erro ao carregar dados do localStorage:', err);
+                }
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (err) {
+                    console.error('Erro ao salvar dados no localStorage:', err);
+                    showToast('Erro ao salvar dados no navegador.', true);
+                }
+            }
+
+            // =================================================================
+            // 3. NOTIFICAÇÕES (TOAST) E MODAL DE CONFIRMAÇÃO
+            // =================================================================
+            function showToast(message, isError = false) {
+                const container = document.getElementById('toastContainer');
+                const box = document.getElementById('toastBox');
+                const icon = document.getElementById('toastIcon');
+                const text = document.getElementById('toastText');
+
+                text.textContent = message;
+                if (isError) {
+                    box.className = 'px-4 py-2.5 rounded-2xl bg-slate-800 border border-red-500/60 text-white text-sm font-semibold shadow-2xl flex items-center gap-2 whitespace-nowrap';
+                    icon.textContent = '!';
+                    icon.className = 'text-red-400 font-bold';
+                } else {
+                    box.className = 'px-4 py-2.5 rounded-2xl bg-slate-800 border border-emerald-500/50 text-white text-sm font-semibold shadow-2xl flex items-center gap-2 whitespace-nowrap';
+                    icon.textContent = '✓';
+                    icon.className = 'text-emerald-400 font-bold';
+                }
+
+                container.classList.remove('opacity-0', 'translate-y-4');
+                container.classList.add('opacity-100', 'translate-y-0');
+
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    container.classList.add('opacity-0', 'translate-y-4');
+                    container.classList.remove('opacity-100', 'translate-y-0');
+                }, 2800);
+            }
+
+            function openConfirm(title, message, onConfirm) {
+                document.getElementById('confirmTitle').textContent = title;
+                document.getElementById('confirmMessage').textContent = message;
+                confirmCallback = onConfirm;
+                const modal = document.getElementById('confirmModal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+
+            function closeConfirm() {
+                const modal = document.getElementById('confirmModal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                confirmCallback = null;
+            }
+
+            // =================================================================
+            // 4. CÁLCULO DE SEQUÊNCIA (ÚLTIMO E PRÓXIMO TREINO)
+            // =================================================================
+            function getSortedLogsDesc() {
+                return Object.values(state.logs).sort((a, b) => b.date.localeCompare(a.date));
+            }
+
+            function getSequenceStatus() {
+                const sorted = getSortedLogsDesc();
+                const lastLog = sorted.length > 0 ? sorted[0] : null;
+                let nextSeq = state.sequence.length > 0 ? state.sequence[0] : null;
+
+                if (state.sequence.length > 0) {
+                    // Encontra o registro mais recente que pertence à sequência atual
+                    const lastSeqLog = sorted.find(log => log.sequenceId && state.sequence.some(s => s.id === log.sequenceId));
+                    if (lastSeqLog) {
+                        const idx = state.sequence.findIndex(s => s.id === lastSeqLog.sequenceId);
+                        const nextIdx = (idx + 1) % state.sequence.length;
+                        nextSeq = state.sequence[nextIdx];
+                    }
+                }
+
+                return { lastLog, nextSeq };
+            }
+
+            // =================================================================
+            // 5. RENDERIZAÇÃO DA INTERFACE
+            // =================================================================
+            function renderAll() {
+                renderHeroSequence();
+                renderWeekGrid();
+                renderProgressAndMuscles();
+                renderHistory();
+            }
+
+            function renderHeroSequence() {
+                const { lastLog, nextSeq } = getSequenceStatus();
+                const todayKey = getTodayKey();
+                const lastInfoEl = document.getElementById('lastWorkoutInfo');
+                const lastDateEl = document.getElementById('lastWorkoutDate');
+                const nextTitleEl = document.getElementById('nextWorkoutTitle');
+                const nextMusclesEl = document.getElementById('nextWorkoutMuscles');
+                const btnQuickText = document.getElementById('btnQuickRegisterText');
+
+                // Último treino
+                if (lastLog) {
+                    const title = lastLog.sequenceLabel
+                        ? `${lastLog.sequenceLabel}${lastLog.sequenceName ? ' — ' + lastLog.sequenceName : ''}`
+                        : lastLog.muscles.join(', ');
+                    lastInfoEl.textContent = title;
+
+                    const diff = daysBetween(lastLog.date, todayKey);
+                    let whenText = formatReadableDate(lastLog.date);
+                    if (diff === 0) whenText = 'Hoje';
+                    else if (diff === 1) whenText = 'Ontem';
+                    else if (diff > 1) whenText = `Há ${diff} dias (${formatReadableDate(lastLog.date)})`;
+                    lastDateEl.textContent = whenText;
+                } else {
+                    lastInfoEl.textContent = 'Nenhum treino registrado';
+                    lastDateEl.textContent = 'Clique ao lado para começar!';
+                }
+
+                // Próximo sugerido
+                if (nextSeq) {
+                    nextTitleEl.textContent = `${nextSeq.label}${nextSeq.name ? ' — ' + nextSeq.name : ''}`;
+                    nextMusclesEl.innerHTML = nextSeq.muscles.map(m =>
+                        `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border ${getMuscleBadgeClass(m)}">${m}</span>`
+                    ).join('');
+                } else {
+                    nextTitleEl.textContent = 'Configure sua sequência';
+                    nextMusclesEl.innerHTML = '';
+                }
+
+                // Texto do botão rápido
+                if (state.logs[todayKey]) {
+                    btnQuickText.textContent = 'Atualizar Treino de Hoje';
+                } else {
+                    btnQuickText.textContent = nextSeq ? `Registrar ${nextSeq.label} Hoje` : 'Registrar Treino Hoje';
+                }
+            }
+
+            function renderWeekGrid() {
+                const monday = getMondayOfWeek(currentWeekOffset);
+                const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+                const todayKey = getTodayKey();
+
+                // Rótulo do intervalo da semana
+                const opts = { day: '2-digit', month: 'short' };
+                const rangeStr = `${monday.toLocaleDateString('pt-BR', opts)} — ${sunday.toLocaleDateString('pt-BR', opts)} de ${sunday.getFullYear()}`;
+                document.getElementById('weekRangeLabel').textContent = rangeStr;
+
+                const grid = document.getElementById('weekGrid');
+                grid.innerHTML = '';
+
+                for (let i = 0; i < 7; i++) {
+                    const dayDate = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+                    const dateKey = formatDateKey(dayDate);
+                    const isToday = dateKey === todayKey;
+                    const log = state.logs[dateKey];
+
+                    const card = document.createElement('button');
+                    card.type = 'button';
+                    card.className = `text-left rounded-2xl p-3 border transition-all flex flex-col justify-between min-h-[104px] active:scale-[0.98] ${
+                        isToday
+                            ? 'bg-slate-900/90 border-emerald-500 ring-1 ring-emerald-500/40 shadow-md shadow-emerald-500/10'
+                            : log
+                                ? 'bg-slate-900/70 border-slate-700 hover:border-slate-500'
+                                : 'bg-slate-900/35 border-slate-800 hover:border-slate-700'
+                    }`;
+                    card.addEventListener('click', () => openDayModal(dateKey));
+
+                    // Cabeçalho do dia
+                    const headerHtml = `
+                        <div class="flex items-center justify-between w-full mb-2">
+                            <span class="text-xs font-bold uppercase ${isToday ? 'text-emerald-400' : 'text-slate-400'}">${DAY_NAMES_SHORT[i]}</span>
+                            <span class="text-xs font-semibold px-1.5 py-0.5 rounded-md ${isToday ? 'bg-emerald-500 text-slate-950 font-extrabold' : 'text-slate-400'}">
+                                ${String(dayDate.getDate()).padStart(2, '0')}
+                            </span>
+                        </div>
+                    `;
+
+                    // Conteúdo do dia
+                    let bodyHtml = '';
+                    if (log) {
+                        const seqHeader = log.sequenceLabel
+                            ? `<div class="text-xs font-extrabold text-white truncate mb-1.5">${log.sequenceLabel}</div>`
+                            : '';
+                        const badges = log.muscles.slice(0, 5).map(m =>
+                            `<span class="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded border ${getMuscleBadgeClass(m)}">${m}</span>`
+                        ).join('');
+                        const extra = log.muscles.length > 5
+                            ? `<span class="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-700 text-slate-300">+${log.muscles.length - 3}</span>`
+                            : '';
+                        bodyHtml = `
+                            <div class="w-full">
+                                ${seqHeader}
+                                <div class="flex flex-wrap gap-1">${badges}${extra}</div>
+                            </div>
+                        `;
+                    } else {
+                        bodyHtml = `
+                            <div class="w-full flex-1 flex items-center justify-center">
+                                <span class="text-[11px] font-medium text-slate-600">+ Marcar</span>
+                            </div>
+                        `;
+                    }
+
+                    card.innerHTML = headerHtml + bodyHtml;
+                    grid.appendChild(card);
+                }
+            }
+
+            function renderProgressAndMuscles() {
+                const todayKey = getTodayKey();
+                const todayDate = parseDateKey(todayKey);
+                const currentMonthPrefix = todayKey.slice(0, 7); // YYYY-MM
+
+                // Treinos na semana visualizada (ou atual)
+                const monday = getMondayOfWeek(0); // Sempre calcula a meta da semana atual
+                const weekDateKeys = [];
+                for (let i = 0; i < 7; i++) {
+                    const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+                    weekDateKeys.push(formatDateKey(d));
+                }
+
+                const weekLogs = weekDateKeys.map(k => state.logs[k]).filter(Boolean);
+                const weekCount = weekLogs.length;
+                const goal = state.weeklyGoal;
+                const percent = Math.min(100, Math.round((weekCount / Math.max(1, goal)) * 100));
+
+                document.getElementById('weeklyGoalBadge').textContent = `${weekCount} / ${goal}`;
+                document.getElementById('weeklyGoalText').textContent = weekCount >= goal
+                    ? `Meta atingida! ${weekCount} treinos nesta semana.`
+                    : `${weekCount} de ${goal} treinos concluídos nesta semana`;
+                document.getElementById('weeklyGoalBar').style.width = `${percent}%`;
+
+                // Contagem mensal e total
+                const allLogs = Object.values(state.logs);
+                const monthlyCount = allLogs.filter(l => l.date.startsWith(currentMonthPrefix)).length;
+                document.getElementById('monthlyCount').textContent = monthlyCount;
+                document.getElementById('totalCount').textContent = allLogs.length;
+
+                // Status dos grupos musculares
+                const trainedThisWeek = new Set();
+                weekLogs.forEach(l => l.muscles.forEach(m => trainedThisWeek.add(m)));
+
+                const sortedDesc = getSortedLogsDesc();
+                const grid = document.getElementById('muscleStatusGrid');
+                grid.innerHTML = '';
+
+                MUSCLE_GROUPS.forEach(m => {
+                    const lastLogForMuscle = sortedDesc.find(l => l.muscles.includes(m.id));
+                    const isThisWeek = trainedThisWeek.has(m.id);
+
+                    let statusText = 'Nunca';
+                    if (lastLogForMuscle) {
+                        const diff = daysBetween(lastLogForMuscle.date, todayKey);
+                        if (diff === 0) statusText = 'Hoje';
+                        else if (diff === 1) statusText = 'Ontem';
+                        else if (diff > 1) statusText = `Há ${diff}d`;
+                        else statusText = 'Agendado';
+                    }
+
+                    const el = document.createElement('div');
+                    el.className = `rounded-2xl px-3 py-2 border flex items-center justify-between gap-2 ${
+                        isThisWeek
+                            ? 'bg-emerald-500/10 border-emerald-500/30'
+                            : 'bg-slate-900/50 border-slate-700/50'
+                    }`;
+                    el.innerHTML = `
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="w-2 h-2 rounded-full shrink-0 ${isThisWeek ? 'bg-emerald-400' : 'bg-slate-600'}"></span>
+                            <span class="text-xs font-semibold truncate ${isThisWeek ? 'text-white' : 'text-slate-300'}">${m.id}</span>
+                        </div>
+                        <span class="text-[11px] font-medium shrink-0 ${isThisWeek ? 'text-emerald-400' : 'text-slate-500'}">${statusText}</span>
+                    `;
+                    grid.appendChild(el);
+                });
+            }
+
+            function renderHistory() {
+                const sorted = getSortedLogsDesc();
+                const list = document.getElementById('historyList');
+                document.getElementById('historyCountLabel').textContent = `${sorted.length} registro${sorted.length === 1 ? '' : 's'}`;
+
+                if (sorted.length === 0) {
+                    list.innerHTML = `
+                        <div class="text-center py-8 text-slate-500 text-sm">
+                            Nenhum treino registrado ainda. Clique em um dia da semana acima para começar!
+                        </div>
+                    `;
+                    return;
+                }
+
+                list.innerHTML = '';
+                sorted.slice(0, 30).forEach(log => {
+                    const item = document.createElement('div');
+                    item.className = 'rounded-2xl bg-slate-900/60 border border-slate-700/60 p-3.5 flex items-start justify-between gap-3 hover:border-slate-600 transition-colors';
+
+                    const titleHtml = log.sequenceLabel
+                        ? `<span class="text-sm font-bold text-white">${log.sequenceLabel}</span>${log.sequenceName ? `<span class="text-xs text-slate-400 ml-1.5">${log.sequenceName}</span>` : ''}`
+                        : `<span class="text-sm font-bold text-white">Treino Livre</span>`;
+
+                    const badgesHtml = log.muscles.map(m =>
+                        `<span class="text-[10px] font-semibold px-2 py-0.5 rounded border ${getMuscleBadgeClass(m)}">${m}</span>`
+                    ).join('');
+
+                    const notesHtml = log.notes
+                        ? `<p class="text-xs text-slate-400 mt-1.5 italic">"${escapeHtml(log.notes)}"</p>`
+                        : '';
+
+                    item.innerHTML = `
+                        <div class="min-w-0 flex-1 cursor-pointer" data-edit-date="${log.date}">
+                            <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mb-1.5">
+                                <span class="text-xs font-bold text-emerald-400 uppercase">${formatReadableDate(log.date)}</span>
+                                <span class="text-slate-600">•</span>
+                                <div>${titleHtml}</div>
+                            </div>
+                            <div class="flex flex-wrap gap-1">${badgesHtml}</div>
+                            ${notesHtml}
+                        </div>
+                        <button type="button" data-delete-date="${log.date}" aria-label="Excluir registro" class="p-2 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-colors shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            </svg>
+                        </button>
+                    `;
+
+                    item.querySelector('[data-edit-date]').addEventListener('click', () => openDayModal(log.date));
+                    item.querySelector('[data-delete-date]').addEventListener('click', () => {
+                        openConfirm(
+                            'Excluir treino?',
+                            `Deseja remover o registro de ${formatReadableDate(log.date)}?`,
+                            () => {
+                                delete state.logs[log.date];
+                                saveState();
+                                renderAll();
+                                showToast('Registro removido.');
+                            }
+                        );
+                    });
+
+                    list.appendChild(item);
+                });
+            }
+
+            function escapeHtml(str) {
+                return str.replace(/[&<>"']/g, m => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                }[m]));
+            }
+
+            // =================================================================
+            // 6. MODAL DE REGISTRO DO DIA
+            // =================================================================
+            function openDayModal(dateKey) {
+                editingDateKey = dateKey;
+                const existing = state.logs[dateKey];
+
+                document.getElementById('dayModalTitle').textContent = existing ? 'Editar Treino' : 'Registrar Treino';
+                document.getElementById('dayModalSubtitle').textContent = formatReadableDate(dateKey) + (dateKey === getTodayKey() ? ' (Hoje)' : '');
+                document.getElementById('dayModalNotes').value = existing ? (existing.notes || '') : '';
+
+                modalSelectedSeqId = existing ? (existing.sequenceId || null) : null;
+                modalSelectedMuscles = existing ? [...existing.muscles] : [];
+
+                const btnDelete = document.getElementById('btnDeleteDayLog');
+                if (existing) {
+                    btnDelete.classList.remove('hidden');
+                } else {
+                    btnDelete.classList.add('hidden');
+                }
+
+                renderDayModalOptions();
+
+                const modal = document.getElementById('dayModal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+
+            function closeDayModal() {
+                const modal = document.getElementById('dayModal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                editingDateKey = null;
+            }
+
+            function renderDayModalOptions() {
+                // Opções da Sequência
+                const seqContainer = document.getElementById('modalSequenceOptions');
+                seqContainer.innerHTML = '';
+
+                state.sequence.forEach(seq => {
+                    const isSelected = modalSelectedSeqId === seq.id;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `text-left p-3 rounded-2xl border transition-all ${
+                        isSelected
+                            ? 'bg-emerald-500/15 border-emerald-500 ring-1 ring-emerald-500/40'
+                            : 'bg-slate-900/70 border-slate-700 hover:border-slate-500'
+                    }`;
+                    btn.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold ${isSelected ? 'text-emerald-400' : 'text-white'}">${escapeHtml(seq.label)}</span>
+                            ${isSelected ? '<span class="text-emerald-400 text-xs font-bold">✓</span>' : ''}
+                        </div>
+                        <div class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(seq.name || seq.muscles.join(', '))}</div>
+                    `;
+                    btn.addEventListener('click', () => {
+                        if (modalSelectedSeqId === seq.id) {
+                            modalSelectedSeqId = null;
+                        } else {
+                            modalSelectedSeqId = seq.id;
+                            modalSelectedMuscles = [...seq.muscles];
+                        }
+                        renderDayModalOptions();
+                    });
+                    seqContainer.appendChild(btn);
+                });
+
+                // Chips de Grupos Musculares
+                const chipsContainer = document.getElementById('modalMuscleChips');
+                chipsContainer.innerHTML = '';
+
+                MUSCLE_GROUPS.forEach(m => {
+                    const isSelected = modalSelectedMuscles.includes(m.id);
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = `px-3 py-2 rounded-2xl text-xs font-semibold border transition-all active:scale-95 ${
+                        isSelected
+                            ? m.color + ' ring-1 ring-white/20 shadow-sm'
+                            : 'bg-slate-900 text-slate-400 border-slate-700 hover:border-slate-500'
+                    }`;
+                    chip.textContent = m.id;
+                    chip.addEventListener('click', () => {
+                        if (isSelected) {
+                            modalSelectedMuscles = modalSelectedMuscles.filter(item => item !== m.id);
+                        } else {
+                            modalSelectedMuscles.push(m.id);
+                        }
+                        renderDayModalOptions();
+                    });
+                    chipsContainer.appendChild(chip);
+                });
+            }
+
+            function saveDayModal() {
+                if (modalSelectedMuscles.length === 0) {
+                    showToast('Selecione pelo menos um grupo muscular.', true);
+                    return;
+                }
+
+                const seqObj = state.sequence.find(s => s.id === modalSelectedSeqId);
+                const notes = document.getElementById('dayModalNotes').value.trim();
+
+                state.logs[editingDateKey] = {
+                    date: editingDateKey,
+                    sequenceId: seqObj ? seqObj.id : null,
+                    sequenceLabel: seqObj ? seqObj.label : null,
+                    sequenceName: seqObj ? seqObj.name : null,
+                    muscles: [...modalSelectedMuscles],
+                    notes: notes,
+                    updatedAt: Date.now()
+                };
+
+                saveState();
+                renderAll();
+                closeDayModal();
+                showToast('Treino salvo com sucesso!');
+            }
+
+            // =================================================================
+            // 7. MODAL DE CONFIGURAÇÃO DA SEQUÊNCIA
+            // =================================================================
+            function openConfigModal() {
+                document.getElementById('configGoalDisplay').textContent = state.weeklyGoal;
+                hideSeqForm();
+                renderConfigSequenceList();
+                const modal = document.getElementById('configModal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+
+            function closeConfigModal() {
+                const modal = document.getElementById('configModal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                renderAll();
+            }
+
+            function renderConfigSequenceList() {
+                const list = document.getElementById('configSequenceList');
+                list.innerHTML = '';
+
+                if (state.sequence.length === 0) {
+                    list.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">Nenhuma etapa na sequência. Adicione uma abaixo.</p>';
+                    return;
+                }
+
+                state.sequence.forEach((seq, index) => {
+                    const row = document.createElement('div');
+                    row.className = 'rounded-2xl bg-slate-900/70 border border-slate-700/70 p-3 flex items-center justify-between gap-2';
+
+                    row.innerHTML = `
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-extrabold text-emerald-400">${escapeHtml(seq.label)}</span>
+                                <span class="text-xs font-semibold text-white truncate">${escapeHtml(seq.name)}</span>
+                            </div>
+                            <div class="text-[11px] text-slate-400 truncate mt-0.5">${seq.muscles.join(', ')}</div>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" data-move-up="${index}" ${index === 0 ? 'disabled' : ''} class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-slate-300" title="Subir">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+                            </button>
+                            <button type="button" data-move-down="${index}" ${index === state.sequence.length - 1 ? 'disabled' : ''} class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-slate-300" title="Descer">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+                            <button type="button" data-edit-seq="${index}" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-blue-400" title="Editar">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                            </button>
+                            <button type="button" data-del-seq="${index}" class="p-1.5 rounded-lg bg-slate-800 hover:bg-red-500/20 text-red-400" title="Excluir">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                            </button>
+                        </div>
+                    `;
+
+                    row.querySelector('[data-move-up]').addEventListener('click', () => {
+                        if (index > 0) {
+                            [state.sequence[index - 1], state.sequence[index]] = [state.sequence[index], state.sequence[index - 1]];
+                            saveState();
+                            renderConfigSequenceList();
+                        }
+                    });
+                    row.querySelector('[data-move-down]').addEventListener('click', () => {
+                        if (index < state.sequence.length - 1) {
+                            [state.sequence[index + 1], state.sequence[index]] = [state.sequence[index], state.sequence[index + 1]];
+                            saveState();
+                            renderConfigSequenceList();
+                        }
+                    });
+                    row.querySelector('[data-edit-seq]').addEventListener('click', () => openSeqForm(index));
+                    row.querySelector('[data-del-seq]').addEventListener('click', () => {
+                        if (state.sequence.length <= 1) {
+                            showToast('Mantenha pelo menos 1 etapa na sequência.', true);
+                            return;
+                        }
+                        state.sequence.splice(index, 1);
+                        saveState();
+                        renderConfigSequenceList();
+                    });
+
+                    list.appendChild(row);
+                });
+            }
+
+            function openSeqForm(index = null) {
+                editingSeqIndex = index;
+                const container = document.getElementById('seqFormContainer');
+                const title = document.getElementById('seqFormTitle');
+                const labelInput = document.getElementById('seqInputLabel');
+                const nameInput = document.getElementById('seqInputName');
+
+                if (index !== null) {
+                    const item = state.sequence[index];
+                    title.textContent = 'Editar Etapa';
+                    labelInput.value = item.label;
+                    nameInput.value = item.name;
+                    seqFormSelectedMuscles = [...item.muscles];
+                } else {
+                    title.textContent = 'Nova Etapa da Sequência';
+                    labelInput.value = `Treino ${String.fromCharCode(65 + state.sequence.length)}`;
+                    nameInput.value = '';
+                    seqFormSelectedMuscles = [];
+                }
+
+                renderSeqFormMuscles();
+                container.classList.remove('hidden');
+                labelInput.focus();
+            }
+
+            function hideSeqForm() {
+                document.getElementById('seqFormContainer').classList.add('hidden');
+                editingSeqIndex = null;
+            }
+
+            function renderSeqFormMuscles() {
+                const container = document.getElementById('seqFormMuscles');
+                container.innerHTML = '';
+                MUSCLE_GROUPS.forEach(m => {
+                    const isSelected = seqFormSelectedMuscles.includes(m.id);
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = `px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-all ${
+                        isSelected ? m.color : 'bg-slate-800 text-slate-400 border-slate-700 hover:border-slate-500'
+                    }`;
+                    chip.textContent = m.id;
+                    chip.addEventListener('click', () => {
+                        if (isSelected) {
+                            seqFormSelectedMuscles = seqFormSelectedMuscles.filter(i => i !== m.id);
+                        } else {
+                            seqFormSelectedMuscles.push(m.id);
+                        }
+                        renderSeqFormMuscles();
+                    });
+                    container.appendChild(chip);
+                });
+            }
+
+            function saveSeqForm() {
+                const label = document.getElementById('seqInputLabel').value.trim();
+                const name = document.getElementById('seqInputName').value.trim();
+
+                if (!label) {
+                    showToast('Informe um rótulo (ex: Treino A).', true);
+                    return;
+                }
+                if (seqFormSelectedMuscles.length === 0) {
+                    showToast('Selecione pelo menos 1 grupo muscular.', true);
+                    return;
+                }
+
+                if (editingSeqIndex !== null) {
+                    state.sequence[editingSeqIndex] = {
+                        ...state.sequence[editingSeqIndex],
+                        label,
+                        name: name || seqFormSelectedMuscles.join(' e '),
+                        muscles: [...seqFormSelectedMuscles]
+                    };
+                } else {
+                    state.sequence.push({
+                        id: 'seq_' + Date.now(),
+                        label,
+                        name: name || seqFormSelectedMuscles.join(' e '),
+                        muscles: [...seqFormSelectedMuscles]
+                    });
+                }
+
+                saveState();
+                hideSeqForm();
+                renderConfigSequenceList();
+                showToast('Sequência atualizada!');
+            }
+
+            // =================================================================
+            // 8. EVENTOS E INICIALIZAÇÃO
+            // =================================================================
+            function bindEvents() {
+                // Botão Rápido: Registrar Próximo Treino Hoje
+                document.getElementById('btnQuickRegister').addEventListener('click', () => {
+                    const todayKey = getTodayKey();
+                    if (state.logs[todayKey]) {
+                        openDayModal(todayKey);
+                        return;
+                    }
+                    const { nextSeq } = getSequenceStatus();
+                    if (!nextSeq) {
+                        openDayModal(todayKey);
+                        return;
+                    }
+                    state.logs[todayKey] = {
+                        date: todayKey,
+                        sequenceId: nextSeq.id,
+                        sequenceLabel: nextSeq.label,
+                        sequenceName: nextSeq.name,
+                        muscles: [...nextSeq.muscles],
+                        notes: '',
+                        updatedAt: Date.now()
+                    };
+                    saveState();
+                    currentWeekOffset = 0;
+                    renderAll();
+                    showToast(`${nextSeq.label} registrado para hoje!`);
+                });
+
+                // Navegação de Semana
+                document.getElementById('btnPrevWeek').addEventListener('click', () => {
+                    currentWeekOffset--;
+                    renderWeekGrid();
+                });
+                document.getElementById('btnNextWeek').addEventListener('click', () => {
+                    currentWeekOffset++;
+                    renderWeekGrid();
+                });
+                document.getElementById('btnCurrentWeek').addEventListener('click', () => {
+                    currentWeekOffset = 0;
+                    renderWeekGrid();
+                });
+
+                // Modal do Dia
+                document.getElementById('btnCloseDayModal').addEventListener('click', closeDayModal);
+                document.getElementById('btnCancelDayModal').addEventListener('click', closeDayModal);
+                document.getElementById('btnSaveDayLog').addEventListener('click', saveDayModal);
+                document.getElementById('btnClearMuscles').addEventListener('click', () => {
+                    modalSelectedSeqId = null;
+                    modalSelectedMuscles = [];
+                    renderDayModalOptions();
+                });
+                document.getElementById('btnDeleteDayLog').addEventListener('click', () => {
+                    if (editingDateKey && state.logs[editingDateKey]) {
+                        delete state.logs[editingDateKey];
+                        saveState();
+                        renderAll();
+                        closeDayModal();
+                        showToast('Treino removido.');
+                    }
+                });
+
+                // Modal de Configuração
+                document.getElementById('btnOpenConfig').addEventListener('click', openConfigModal);
+                document.getElementById('btnCloseConfigModal').addEventListener('click', closeConfigModal);
+                document.getElementById('btnDoneConfig').addEventListener('click', closeConfigModal);
+                document.getElementById('btnNewSeqItem').addEventListener('click', () => openSeqForm(null));
+                document.getElementById('btnCancelSeqForm').addEventListener('click', hideSeqForm);
+                document.getElementById('btnSaveSeqItem').addEventListener('click', saveSeqForm);
+
+                document.getElementById('btnGoalMinus').addEventListener('click', () => {
+                    if (state.weeklyGoal > 1) {
+                        state.weeklyGoal--;
+                        document.getElementById('configGoalDisplay').textContent = state.weeklyGoal;
+                        saveState();
+                    }
+                });
+                document.getElementById('btnGoalPlus').addEventListener('click', () => {
+                    if (state.weeklyGoal < 7) {
+                        state.weeklyGoal++;
+                        document.getElementById('configGoalDisplay').textContent = state.weeklyGoal;
+                        saveState();
+                    }
+                });
+
+                // Modal de Confirmação
+                document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
+                document.getElementById('btnConfirmOk').addEventListener('click', () => {
+                    if (typeof confirmCallback === 'function') confirmCallback();
+                    closeConfirm();
+                });
+
+                // Exportar / Importar / Limpar Dados
+                document.getElementById('btnExportData').addEventListener('click', () => {
+                    const dataStr = JSON.stringify(state, null, 2);
+                    const blob = new Blob([dataStr], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `irontrack-backup-${getTodayKey()}.json`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                    showToast('Backup exportado!');
+                });
+
+                document.getElementById('inputImportData').addEventListener('change', (e) => {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        try {
+                            const imported = JSON.parse(ev.target.result);
+                            if (!imported || typeof imported !== 'object' || !imported.logs) {
+                                throw new Error('Formato inválido');
+                            }
+                            state.weeklyGoal = Number(imported.weeklyGoal) || 4;
+                            state.sequence = Array.isArray(imported.sequence) && imported.sequence.length > 0
+                                ? imported.sequence
+                                : JSON.parse(JSON.stringify(DEFAULT_SEQUENCE));
+                            state.logs = imported.logs;
+                            saveState();
+                            renderAll();
+                            showToast('Backup importado com sucesso!');
+                        } catch (err) {
+                            showToast('Arquivo JSON inválido.', true);
+                        }
+                        e.target.value = '';
+                    };
+                    reader.readAsText(file);
+                });
+
+                document.getElementById('btnClearData').addEventListener('click', () => {
+                    openConfirm(
+                        'Limpar todos os dados?',
+                        'Isso apagará todo o seu histórico de treinos e restaurará a sequência padrão ABCD. Esta ação não pode ser desfeita.',
+                        () => {
+                            state = {
+                                weeklyGoal: 4,
+                                sequence: JSON.parse(JSON.stringify(DEFAULT_SEQUENCE)),
+                                logs: {}
+                            };
+                            saveState();
+                            renderAll();
+                            showToast('Todos os dados foram limpos.');
+                        }
+                    );
+                });
+            }
+
+            // Inicialização
+            loadState();
+            bindEvents();
+            renderAll();
+        })();
+    </script>
+    <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js');
+    });
+  }
+</script>
+
+</body>
+</html>
